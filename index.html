@@ -3,462 +3,1304 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>プロフェッショナル・ポスタープロンプトジェネレーター</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>ポスタープロンプトジェネレーター v3.5</title>
     <style>
-        body {
-            font-family: 'Noto Sans JP', 'Inter', sans-serif;
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f8fafc; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+        .gradient-header { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .container { max-width: 1152px; margin: 0 auto; padding: 24px 16px; width: 100%; }
+        .header-inner { max-width: 1152px; margin: 0 auto; padding: 20px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+        .grid-main { display: grid; grid-template-columns: 1fr; gap: 28px; flex: 1; }
+        @media (min-width: 1024px) { .grid-main { grid-template-columns: 7fr 5fr; } }
+        .card { background: #ffffff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+        .space-y-2 > * + * { margin-top: 8px; }
+        .space-y-3 > * + * { margin-top: 12px; }
+        .space-y-4 > * + * { margin-top: 16px; }
+        .space-y-5 > * + * { margin-top: 20px; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-1 { gap: 4px; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .flex-wrap { flex-wrap: wrap; }
+        .shrink-0 { flex-shrink: 0; }
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .adv-item-card { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: center; background: #f8fafc; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        @media (min-width: 640px) { .adv-item-card { grid-template-columns: 5fr 3fr 4fr; } }
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; font-size: 13px; background: #f8fafc; color: #0f172a; font-family: inherit;
         }
-        .gradient-header {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+            outline: none; border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79,70,229,0.18); background: #fff;
         }
+        input.w-20 { width: 80px; background: #fff; }
+        input.w-24 { width: 96px; background: #fff; }
+        input.w-label { width: 34%; background: #fff; }
+        input.w-val { flex: 1; background: #fff; }
+        select.w-imp { width: auto; background: #fff; }
+        button { font-family: inherit; cursor: pointer; border: none; }
+        .btn-primary { background: #4f46e5; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .btn-primary:hover { background: #4338ca; }
+        .btn-soft { background: #eef2ff; color: #4338ca; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+        .btn-soft:hover { background: #e0e7ff; }
+        .btn-reset { background: rgba(255,255,255,0.14); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; border: 1px solid rgba(255,255,255,0.28); }
+        .btn-reset:hover { background: rgba(255,255,255,0.24); }
+        .preset-btn { padding: 4px 8px; font-size: 11px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; }
+        .preset-btn:hover { background: #eef2ff; color: #4338ca; }
+        .tab-btn { padding: 10px 14px; border-radius: 11px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
+        .tab-active { background: #4f46e5; color: #ffffff; box-shadow: 0 1px 3px rgba(79,70,229,0.35); }
+        .tab-inactive { background: transparent; color: #475569; }
+        .tab-inactive:hover { background: #f1f5f9; }
+        .hidden { display: none !important; }
+        .disabled-zone { opacity: 0.45; pointer-events: none; }
+        .item-row { display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .item-row.off { opacity: 0.52; background: #f1f5f9; }
+        .radio-card { display: flex; align-items: flex-start; gap: 8px; padding: 10px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; cursor: pointer; }
+        .radio-card:hover { background: #f1f5f9; }
+        .prompt-box { background: #0f172a; color: #34d399; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; line-height: 1.6; padding: 14px; border-radius: 12px; border: 1px solid #1e293b; resize: vertical; }
+        .summary-box { background: #f8fafc; color: #334155; font-size: 12px; line-height: 1.55; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; resize: vertical; }
+        .badge-warn { background: #f59e0b; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+        .badge-info { background: #eef2ff; color: #4f46e5; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+        .sec-num { width: 22px; height: 22px; border-radius: 6px; background: #e0e7ff; color: #4338ca; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+        .sticky-col { position: sticky; top: 20px; }
+        footer { background: #fff; border-top: 1px solid #e2e8f0; padding: 18px 16px; text-align: center; font-size: 12px; color: #64748b; margin-top: 36px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+<body>
 
-    <!-- Header -->
-    <header class="gradient-header text-white shadow-md">
-        <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center">
+    <header class="gradient-header">
+        <div class="header-inner">
             <div>
-                <h1 class="text-2xl md:text-3xl font-bold tracking-tight">ポスタープロンプトジェネレーター</h1>
-                <p class="text-indigo-100 text-sm mt-1">ChatGPT / Gemini / Copilot などの画像生成AIに対応した、プロフェッショナルなポスター用プロンプト作成ツール</p>
+                <div class="flex items-center gap-2">
+                    <h1 style="margin:0;font-size:22px;font-weight:700;">ポスタープロンプトジェネレーター</h1>
+                    <span style="background:rgba(255,255,255,0.2);padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;">v3.5</span>
+                </div>
+                <p style="margin:4px 0 0;font-size:13px;color:#e0e7ff;">ChatGPT / Gemini / Copilot 対応・ポスター＆フライヤー構成プロンプト作成ツール</p>
             </div>
-            <div class="mt-4 md:mt-0 flex items-center space-x-3">
-                <span class="bg-indigo-700/60 text-indigo-200 text-xs px-3 py-1.5 rounded-full border border-indigo-400/30">GitHub Ready</span>
-                <button id="resetBtn" class="bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg transition border border-white/20">
-                    入力をリセット
-                </button>
-            </div>
+            <button id="resetBtn" type="button" class="btn-reset">初期値にリセット</button>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 w-full flex-grow">
-        
-        <!-- Left Column: Input Form (7 cols) -->
-        <div class="lg:col-span-7 space-y-6">
-            
-            <!-- 1. ポスターの目的 -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <label class="block text-sm font-bold text-slate-900 mb-2 flex items-center justify-between">
-                    <span>9. ポスターの目的</span>
-                    <span class="text-xs font-normal text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">必須</span>
-                </label>
-                <p class="text-xs text-slate-500 mb-3">ポスターの目的に応じて、AIが最適なトーン＆マナーやビジュアル構成を自動決定します。</p>
-                <select id="posterPurpose" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    <option value="event">ライブ・音楽イベント・ステージ告知</option>
-                    <option value="seminar" selected>セミナー・講演会・勉強会告知</option>
-                    <option value="recruitment">人材募集・メンバー募集・オーディション</option>
-                    <option value="sale">セール・特売・キャンペーン告知</option>
-                    <option value="exhibition">展覧会・アート個展・展示会</option>
-                    <option value="general">一般告知・お知らせ・地域イベント</option>
-                </select>
+    <main class="container grid-main">
+        <div class="space-y-5">
+            <!-- Tabs -->
+            <div class="card grid-2" style="padding:6px;gap:6px;">
+                <button type="button" id="tabSimple" class="tab-btn tab-active">シンプル基本設定</button>
+                <button type="button" id="tabAdvanced" class="tab-btn tab-inactive">
+                    <span>詳細コントロール設定</span>
+                    <span id="advancedBadge" class="hidden badge-warn">有効</span>
+                </button>
             </div>
 
-            <!-- 2. イベントタイトル & 基本情報 -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-slate-900">5. イベントタイトル & メイン見出し</h2>
-                    <label class="flex items-center space-x-2 text-xs text-slate-600 cursor-pointer select-none">
-                        <input type="checkbox" id="skipTitle" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
-                        <span>タイトルをスキップ（非表示）</span>
-                    </label>
-                </div>
-                <div id="titleContainer">
-                    <input type="text" id="mainTitle" placeholder="例: 第5回 デジタルアート・未来セミナー 2026" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    <p class="text-xs text-slate-400 mt-1">※固有名詞やタイトル等の文字情報に著作権の考慮は不要です。入力された文字がそのままプロンプトのテキスト要素として組み込まれます。</p>
-                </div>
-            </div>
-
-            <!-- 3. 詳細情報項目 (Dynamic Items with Skip) -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-sm font-bold text-slate-900">6 & 7. 詳細情報と重要度（文字サイズ階層）</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">日時、金額、場所、連絡先などを追加・スキップできます。</p>
+            <!-- ==================== TAB 1: SIMPLE ==================== -->
+            <div id="panelSimple" class="space-y-5">
+                <div class="card space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="posterPurpose" style="font-size:14px;font-weight:700;">1. ポスターの目的</label>
+                        <span class="badge-info">自動構成ベース</span>
                     </div>
-                    <button id="addItemBtn" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium text-xs px-3 py-2 rounded-xl transition flex items-center space-x-1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        <span>項目を追加</span>
-                    </button>
-                </div>
-
-                <div id="itemsContainer" class="space-y-3">
-                    <!-- Dynamic item template row will be inserted here -->
-                </div>
-            </div>
-
-            <!-- 4. デザインスタイル & サイズ選択 -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Style -->
-                <div>
-                    <label class="block text-sm font-bold text-slate-900 mb-2">8. 画像のスタイル</label>
-                    <select id="posterStyle" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                        <option value="modern_photo">プロフェッショナル写真・リアル調</option>
-                        <option value="vector_illustration">クリーンなベクターイラスト</option>
-                        <option value="abstract_art" selected>抽象的・モダンアート調</option>
-                        <option value="minimalist">ミニマル・洗練されたデザイン</option>
-                        <option value="3d_graphic">3Dグラフィック・立体感のある表現</option>
-                        <option value="vintage_retro">レトロ・ヴィンテージ調</option>
+                    <select id="posterPurpose">
+                        <option value="event">ライブ・音楽イベント・ステージ告知</option>
+                        <option value="seminar" selected>セミナー・講演会・勉強会告知</option>
+                        <option value="recruitment">人材募集・メンバー募集・オーディション</option>
+                        <option value="sale">セール・特売・キャンペーン告知</option>
+                        <option value="exhibition">展覧会・アート個展・展示会</option>
+                        <option value="workshop">体験ワークショップ・体験教室</option>
+                        <option value="general">一般告知・お知らせ・地域イベント</option>
                     </select>
                 </div>
 
-                <!-- Size / Aspect Ratio -->
-                <div>
-                    <label class="block text-sm font-bold text-slate-900 mb-2">12. ポスターサイズ (縦横比)</label>
-                    <select id="posterSize" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                        <option value="a4_vertical" selected>A4 / B4 縦長 (3:4 または 2:3)</option>
-                        <option value="square">正方形 (1:1 / SNS・Instagram用)</option>
-                        <option value="story_flyer">縦長ストーリー・フライヤー (9:16)</option>
-                        <option value="landscape">横長ポスター・バナー (16:9)</option>
-                    </select>
+                <div class="card space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 style="margin:0;font-size:14px;font-weight:700;">2. イベントタイトル &amp; メイン見出し</h2>
+                        <label class="flex items-center gap-2" style="font-size:12px;color:#475569;cursor:pointer;">
+                            <input type="checkbox" id="skipTitle">
+                            <span>タイトルをスキップ（非表示）</span>
+                        </label>
+                    </div>
+                    <div id="titleContainer">
+                        <input type="text" id="mainTitle" placeholder="例: 第5回 デジタルアート・未来セミナー 2026">
+                        <p style="margin:6px 0 0;font-size:11px;color:#64748b;">※文字情報（タイトル・日時・金額など）には著作権制限を適用せず、入力文字をそのまま出力します。</p>
+                    </div>
+                </div>
+
+                <div class="card space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 style="margin:0;font-size:14px;font-weight:700;">3. 詳細情報（インフォメーション）と重要度</h2>
+                            <p style="margin:2px 0 0;font-size:12px;color:#64748b;">チェックを外すとスキップできます。重要度で相対的な文字サイズを制御します。</p>
+                        </div>
+                        <button type="button" id="addItemBtn" class="btn-soft shrink-0">+ 項目を追加</button>
+                    </div>
+                    <div id="itemsContainer" class="space-y-2"></div>
+                </div>
+
+                <div class="card grid-2" style="gap:16px;">
+                    <div>
+                        <label for="posterStyle" style="display:block;font-size:14px;font-weight:700;margin-bottom:6px;">4. 画像のスタイル</label>
+                        <select id="posterStyle">
+                            <option value="modern_photo">プロフェッショナル写真・リアル調</option>
+                            <option value="vector_illustration">クリーンなベクターイラスト</option>
+                            <option value="abstract_art" selected>抽象的・モダンアート調</option>
+                            <option value="minimalist">ミニマル・洗練されたデザイン</option>
+                            <option value="3d_graphic">3Dグラフィック・立体感のある表現</option>
+                            <option value="japanese_modern">和モダン・日本の伝統美アレンジ</option>
+                            <option value="vintage_retro">レトロ・ヴィンテージ調</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="posterSize" style="display:block;font-size:14px;font-weight:700;margin-bottom:6px;">5. ポスターサイズ (縦横比)</label>
+                        <select id="posterSize">
+                            <option value="a4_vertical" selected>A4 / B4 縦長 (3:4 または 2:3)</option>
+                            <option value="square">正方形 (1:1 / SNS・Instagram用)</option>
+                            <option value="story_flyer">縦長ストーリー・フライヤー (9:16)</option>
+                            <option value="landscape">横長ポスター・バナー (16:9)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card space-y-3">
+                    <h2 style="margin:0;font-size:14px;font-weight:700;">6. 出力用途（文字入れ／後から編集する背景用）</h2>
+                    <div class="grid-3">
+                        <label class="radio-card">
+                            <input type="radio" name="textMode" value="ai_embed" checked style="margin-top:2px;">
+                            <div>
+                                <div style="font-size:12px;font-weight:700;">AI画像内に文字を含める</div>
+                                <div style="font-size:11px;color:#64748b;margin-top:2px;">タイトル・情報を画像内に一発描画</div>
+                            </div>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="textMode" value="background_only" style="margin-top:2px;">
+                            <div>
+                                <div style="font-size:12px;font-weight:700;">文字なし背景用（後で文字入れ）</div>
+                                <div style="font-size:11px;color:#64748b;margin-top:2px;">文字を省き、文字を置く余白を確保</div>
+                            </div>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="textMode" value="bg_for_photo_and_text" style="margin-top:2px;">
+                            <div>
+                                <div style="font-size:12px;font-weight:700;">後から画像＆文字を入れる背景用</div>
+                                <div style="font-size:11px;color:#64748b;margin-top:2px;">写真差し込み枠＋文字用余白を確保</div>
+                            </div>
+                        </label>
+                    </div>
                 </div>
             </div>
 
-            <!-- 5. 文字入れ・編集オプション -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                <h2 class="text-sm font-bold text-slate-900">4. 文字入れの方法と編集オプション</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="flex items-start space-x-3 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition">
-                        <input type="radio" name="textMode" value="ai_embed" checked class="mt-1 text-indigo-600 focus:ring-indigo-500">
-                        <div>
-                            <span class="block text-xs font-bold text-slate-900">AI画像内に文字を含める</span>
-                            <span class="block text-xs text-slate-500 mt-0.5">DALL-E 3やCopilot等の文字描画機能を利用</span>
+            <!-- ==================== TAB 2: ADVANCED ==================== -->
+            <div id="panelAdvanced" class="hidden space-y-5">
+
+                <!-- Section A -->
+                <div class="card space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 style="margin:0;font-size:14px;font-weight:700;" class="flex items-center gap-2">
+                            <span class="sec-num">A</span>
+                            <span>タイトル・インフォメーションの大きさ＆位置設定</span>
+                        </h2>
+                        <span class="badge-info">すべて「おまかせ」可</span>
+                    </div>
+
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;" class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span style="font-size:11px;font-weight:700;color:#475569;">シンプル設定で入力中の内容（連動確認）</span>
+                            <button type="button" id="quickAddFromAdvBtn" class="btn-soft" style="padding:4px 10px;font-size:11px;">+ 項目を追加</button>
                         </div>
-                    </label>
-                    <label class="flex items-start space-x-3 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition">
-                        <input type="radio" name="textMode" value="background_only" class="mt-1 text-indigo-600 focus:ring-indigo-500">
+                        <div id="advSyncedPreview" class="space-y-1"></div>
+                    </div>
+
+                    <div class="grid-2">
                         <div>
-                            <span class="block text-xs font-bold text-slate-900">背景画像のみ（文字別ソフト編集）</span>
-                            <span class="block text-xs text-slate-500 mt-0.5">CanvaやPhotoshopで文字を自由編集する方向け</span>
+                            <label for="titleSize" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">タイトルの大きさ</label>
+                            <select id="titleSize">
+                                <option value="auto" selected>おまかせ（自動バランス）</option>
+                                <option value="large">大（特大インパクト・主役サイズ）</option>
+                                <option value="medium">中（標準見出しサイズ）</option>
+                                <option value="small">小（控えめ・上品なサイズ）</option>
+                            </select>
                         </div>
-                    </label>
+                        <div>
+                            <label for="titlePosition" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">タイトルの位置</label>
+                            <select id="titlePosition">
+                                <option value="auto" selected>おまかせ（自動配置）</option>
+                                <option value="top_center">上部中央</option>
+                                <option value="top_left">上部左寄せ</option>
+                                <option value="center_middle">画面中央（センター配置）</option>
+                                <option value="left_side">左側エリア（縦・横組み）</option>
+                                <option value="right_side">右側エリア</option>
+                                <option value="bottom_area">下部エリア</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label for="infoSize" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">インフォメーション全体の大きさ</label>
+                            <select id="infoSize">
+                                <option value="auto" selected>おまかせ（重要度に応じて自動調整）</option>
+                                <option value="large">大（大きめ・遠くからでも読める）</option>
+                                <option value="medium">中（読みやすい標準サイズ）</option>
+                                <option value="small">小（コンパクト・余白重視）</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="infoPosition" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">インフォメーション全体の位置</label>
+                            <select id="infoPosition">
+                                <option value="auto" selected>おまかせ（自動配置）</option>
+                                <option value="bottom_full">下部全体（フッター帯・横並び/段組み）</option>
+                                <option value="bottom_left">左下エリア</option>
+                                <option value="bottom_right">右下エリア</option>
+                                <option value="center_card">中央の枠・カード内</option>
+                                <option value="left_column">左カラムにまとめて配置</option>
+                                <option value="right_column">右カラムにまとめて配置</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="border-top:1px solid #f1f5f9;padding-top:12px;" class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span style="font-size:12px;font-weight:700;">項目ごとの個別サイズ・位置（シンプルの項目数と自動連動）</span>
+                            <span id="advItemCountBadge" style="font-size:11px;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;">有効: 0件</span>
+                        </div>
+                        <p style="margin:0;font-size:11px;color:#64748b;">※「シンプル基本設定」で項目を追加・削除・スキップするとここも自動で増減します。個別指定しない項目は「おまかせ」で全体設定に従います。</p>
+                        <div id="advItemOverridesContainer" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- Section B -->
+                <div class="card space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 style="margin:0;font-size:14px;font-weight:700;" class="flex items-center gap-2">
+                            <span class="sec-num">B</span>
+                            <span>後から画像・写真を入れるための挿入スペース確保</span>
+                        </h2>
+                        <span style="font-size:11px;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:6px;">合成・後編集向け</span>
+                    </div>
+                    <p style="margin:0;font-size:12px;color:#64748b;">出演者写真・商品写真・会場マップ・ロゴなどを後から貼り付けるための「空白フレーム・差し込み枠」を背景内に確保します。</p>
+
+                    <div class="grid-3">
+                        <div>
+                            <label for="photoSlotCount" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">画像挿入スペースの個数</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="photoSlotCount" min="0" max="10" step="1" value="0" class="w-20">
+                                <button type="button" data-photo-preset="0" class="photo-preset-btn preset-btn">0</button>
+                                <button type="button" data-photo-preset="1" class="photo-preset-btn preset-btn">1</button>
+                                <button type="button" data-photo-preset="2" class="photo-preset-btn preset-btn">2</button>
+                                <button type="button" data-photo-preset="3" class="photo-preset-btn preset-btn">3</button>
+                            </div>
+                        </div>
+
+                        <div id="photoSlotPosContainer" class="disabled-zone">
+                            <label for="photoSlotPosition" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">画像挿入スペースの位置</label>
+                            <select id="photoSlotPosition">
+                                <option value="auto" selected>おまかせ（構図に合わせて配置）</option>
+                                <option value="center_main">中央メインエリアに大きく</option>
+                                <option value="upper_middle">中上部エリア</option>
+                                <option value="left_side">左側エリア</option>
+                                <option value="right_side">右側エリア</option>
+                                <option value="lower_grid">下部エリアに横並び</option>
+                            </select>
+                        </div>
+
+                        <div id="photoSlotShapeContainer" class="disabled-zone">
+                            <label for="photoSlotShape" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">挿入枠の形状</label>
+                            <select id="photoSlotShape">
+                                <option value="rounded_rect" selected>角丸の長方形フレーム</option>
+                                <option value="circle">円形・丸枠フレーム（人物・アイコン向け）</option>
+                                <option value="clean_blank">枠線なしの無地余白スペース</option>
+                                <option value="polaroid_card">写真カード・ポラロイド風白枠</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="photoSlotNoteContainer" class="hidden">
+                        <label for="photoSlotNote" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">入れる予定の画像内容メモ（任意・構図最適化用）</label>
+                        <input type="text" id="photoSlotNote" placeholder="例: 講師の顔写真2名分、または会場外観写真（AIには中身を描かせず空白枠だけ作らせます）">
+                    </div>
+                </div>
+
+                <!-- Section C -->
+                <div class="card space-y-4">
+                    <h2 style="margin:0;font-size:14px;font-weight:700;" class="flex items-center gap-2">
+                        <span class="sec-num">C</span>
+                        <span>QRコード配置スペースの確保</span>
+                    </h2>
+                    <div class="grid-2">
+                        <div>
+                            <label for="qrCount" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">QRコード用スペースの個数（0〜20個）</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="qrCount" min="0" max="20" step="1" value="0" class="w-24">
+                                <div class="flex flex-wrap gap-1">
+                                    <button type="button" data-qr-preset="0" class="qr-preset-btn preset-btn">0</button>
+                                    <button type="button" data-qr-preset="1" class="qr-preset-btn preset-btn">1</button>
+                                    <button type="button" data-qr-preset="2" class="qr-preset-btn preset-btn">2</button>
+                                    <button type="button" data-qr-preset="3" class="qr-preset-btn preset-btn">3</button>
+                                    <button type="button" data-qr-preset="4" class="qr-preset-btn preset-btn">4</button>
+                                    <button type="button" data-qr-preset="5" class="qr-preset-btn preset-btn">5</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="qrPositionContainer" class="disabled-zone">
+                            <label for="qrPosition" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">QRスペースの配置場所</label>
+                            <select id="qrPosition">
+                                <option value="auto" selected>おまかせ（情報エリア付近に自動配置）</option>
+                                <option value="bottom_right">右下コーナー</option>
+                                <option value="bottom_left">左下コーナー</option>
+                                <option value="bottom_center">下部中央に横並び</option>
+                                <option value="side_bar">下部フッター帯エリア内</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="qrLabelContainer" class="hidden">
+                        <label for="qrStyle" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">QRスペースの枠スタイル</label>
+                        <select id="qrStyle">
+                            <option value="white_box" selected>白抜きの角丸スクエア枠（読み取りやすい）</option>
+                            <option value="clean_margin">枠線なしのクリーンな余白スペース</option>
+                            <option value="badge_card">「SCAN / 詳細はこちら」風のカード型枠</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section D -->
+                <div class="card space-y-4">
+                    <h2 style="margin:0;font-size:14px;font-weight:700;" class="flex items-center gap-2">
+                        <span class="sec-num">D</span>
+                        <span>イラスト・モチーフ＆強調イメージ指定</span>
+                    </h2>
+                    <div>
+                        <label for="customIllustration" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">追加で入れたいイラスト・被写体のオーダー</label>
+                        <textarea id="customIllustration" rows="2" placeholder="例: ノートPCに向かって笑顔で議論する若手クリエイターたち、光の幾何学モチーフ"></textarea>
+                    </div>
+                    <div>
+                        <label for="emphasisImage" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">最も強調したいイメージ・視覚的フック</label>
+                        <input type="text" id="emphasisImage" placeholder="例: 未来への希望を感じさせる朝日の逆光と躍動感">
+                    </div>
+                    <div>
+                        <label for="excludeElements" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">描いてほしくない要素（除外指定）</label>
+                        <input type="text" id="excludeElements" placeholder="例: 暗い雰囲気、複雑な背景ノイズ">
+                    </div>
+                </div>
+
+                <!-- Section E -->
+                <div class="card space-y-4">
+                    <h2 style="margin:0;font-size:14px;font-weight:700;" class="flex items-center gap-2">
+                        <span class="sec-num">E</span>
+                        <span>配色・ターゲット層・全体構図・フォント雰囲気</span>
+                    </h2>
+                    <div class="grid-2">
+                        <div>
+                            <label for="colorTheme" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">配色テーマ</label>
+                            <select id="colorTheme">
+                                <option value="auto" selected>おまかせ（目的とスタイルに合わせる）</option>
+                                <option value="trust_blue">信頼・ビジネス（ネイビー × スカイブルー × 白）</option>
+                                <option value="energetic_warm">活力・集客（オレンジ × イエロー × 暖色系）</option>
+                                <option value="natural_eco">ナチュラル・安心（セージグリーン × ベージュ）</option>
+                                <option value="luxury_dark">高級感・ナイト（ブラック × ゴールド × ダークトーン）</option>
+                                <option value="pop_pastel">ポップ・親しみ（パステルピンク × ミント × クリーム）</option>
+                                <option value="cyber_neon">先進的・テック（ディープパープル × シアンネオン）</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="targetAudience" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">メインターゲット層</label>
+                            <select id="targetAudience">
+                                <option value="auto" selected>おまかせ（汎用・オールターゲット）</option>
+                                <option value="kids_family">子ども・親子・ファミリー向け</option>
+                                <option value="students_youth">学生・10代〜20代の若年層向け</option>
+                                <option value="business">ビジネスパーソン・社会人向け</option>
+                                <option value="seniors">シニア・大人向けの落ち着いた層</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="layoutBalance" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">全体構図・レイアウトバランス</label>
+                            <select id="layoutBalance">
+                                <option value="auto" selected>おまかせ（標準ポスター構図）</option>
+                                <option value="top_title_center_art">上部タイトル ＋ 中央メインビジュアル ＋ 下部情報</option>
+                                <option value="split_left_right">左右分割レイアウト（片側ビジュアル・片側文字）</option>
+                                <option value="full_bleed_overlay">全面ビジュアル背景 ＋ 半透明カード上に文字配置</option>
+                                <option value="generous_whitespace">余白多め（後から文字や画像を足しやすい余白重視）</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="fontMood" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">文字フォントの雰囲気（文字入れ時）</label>
+                            <select id="fontMood">
+                                <option value="auto" selected>おまかせ（スタイルに合わせる）</option>
+                                <option value="bold_gothic">力強い太字ゴシック（視認性・インパクト重視）</option>
+                                <option value="elegant_mincho">上品な明朝・セリフ体（信頼感・知的・高級感）</option>
+                                <option value="handwritten_pop">手書き風・丸文字（親しみやすさ・温かみ）</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </div>
-
         </div>
 
-        <!-- Right Column: Output & Preview (5 cols) -->
-        <div class="lg:col-span-5 space-y-6">
-            
-            <!-- Prompt Output Box -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 sticky top-6 space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1.07 1.07 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <span>生成されたプロンプト (AI用英語)</span>
-                    </h2>
-                    <button id="copyPromptBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs px-3 py-1.5 rounded-lg transition flex items-center space-x-1 shadow-sm">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+        <!-- Right Column: Output -->
+        <div class="space-y-5">
+            <div class="card sticky-col space-y-4">
+                <div class="flex items-center justify-between" style="border-bottom:1px solid #f1f5f9;padding-bottom:12px;">
+                    <h2 style="margin:0;font-size:14px;font-weight:700;">生成プロンプト (AI入力用)</h2>
+                    <button type="button" id="copyPromptBtn" class="btn-primary">
                         <span id="copyPromptText">コピー</span>
                     </button>
                 </div>
-
-                <!-- Prompt Textarea -->
-                <div>
-                    <textarea id="promptOutput" readonly rows="10" class="w-full bg-slate-900 text-emerald-400 font-mono text-xs p-4 rounded-xl focus:outline-none resize-none border border-slate-800 leading-relaxed"></textarea>
-                    <p class="text-[11px] text-slate-400 mt-1">※著作権保護（要件10・11）のため、固有名詞やブランドを排除し、安全でクリーンなプロフェッショナル表現に配慮しています。</p>
-                </div>
-
-                <!-- Japanese Summary & Guide -->
-                <div class="border-t border-slate-100 pt-4 space-y-2">
+                <textarea id="promptOutput" readonly rows="14" class="prompt-box"></textarea>
+                <div style="border-top:1px solid #f1f5f9;padding-top:14px;" class="space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-700">日本語指示・構成サマリー</span>
-                        <button id="copySummaryBtn" class="text-indigo-600 hover:text-indigo-800 text-xs font-medium transition">
-                            サマリーをコピー
-                        </button>
+                        <span style="font-size:12px;font-weight:700;color:#334155;">設定内容サマリー（後編集の配置メモにも使えます）</span>
+                        <button type="button" id="copySummaryBtn" style="background:none;color:#4f46e5;font-size:12px;font-weight:700;">サマリーをコピー</button>
                     </div>
-                    <textarea id="summaryOutput" readonly rows="5" class="w-full bg-slate-50 text-slate-700 text-xs p-3 rounded-xl border border-slate-200 focus:outline-none resize-none leading-relaxed"></textarea>
-                </div>
-
-                <!-- Service Tips -->
-                <div class="bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-100 text-[11px] text-indigo-900 space-y-1">
-                    <p class="font-bold flex items-center space-x-1">
-                        <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>画像生成AIへのコツ</span>
-                    </p>
-                    <p>・<strong>ChatGPT (DALL-E 3)</strong>: 文字入れ精度が高いためそのままペーストしてください。</p>
-                    <p>・<strong>Copilot / Gemini</strong>: 「背景のみ」で背景画像を作成し、Canvaなどで文字を重ねると完璧な仕上がりになります。</p>
+                    <textarea id="summaryOutput" readonly rows="7" class="summary-box"></textarea>
                 </div>
             </div>
-
         </div>
-
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
-        <p>Poster Prompt Generator for GitHub &copy; 2026. Built with Tailwind CSS.</p>
+    <footer>
+        <p style="margin:0;">Poster Prompt Generator v3.5 &copy; 2026</p>
     </footer>
 
-    <!-- JavaScript Logic -->
     <script>
-        // Default items data with enabled/disabled flag
-        let items = [
-            { id: 1, label: '日時', value: '2026.08.15 (Fri) 14:00 - 17:00', importance: 'high', enabled: true },
-            { id: 2, label: '会場・場所', value: '東京メインホール / オンライン同時配信', importance: 'medium', enabled: true },
-            { id: 3, label: '参加費', value: '一般 2,980円 / 学生無料 (要予約)', importance: 'high', enabled: true },
-            { id: 4, label: 'お問い合わせ', value: 'info@example-poster.com', importance: 'low', enabled: false }
+    (function() {
+        var NL = String.fromCharCode(10);
+
+        var defaultItems = [
+            { id: 1, label: '日時', value: '2026.08.15 (Sat) 14:00 - 17:00', importance: 'high', enabled: true, sizeOverride: 'auto', posOverride: 'auto' },
+            { id: 2, label: '会場・場所', value: 'メインホール / オンライン同時配信', importance: 'medium', enabled: true, sizeOverride: 'auto', posOverride: 'auto' },
+            { id: 3, label: '参加費', value: '一般 2,000円 / 学生無料', importance: 'high', enabled: true, sizeOverride: 'auto', posOverride: 'auto' },
+            { id: 4, label: 'お問い合わせ', value: 'info@example.com', importance: 'low', enabled: false, sizeOverride: 'auto', posOverride: 'auto' }
         ];
+        var items = defaultItems.map(function(x) {
+            return { id: x.id, label: x.label, value: x.value, importance: x.importance, enabled: x.enabled, sizeOverride: x.sizeOverride, posOverride: x.posOverride };
+        });
+        var nextId = 5;
 
-        let nextId = 5;
+        var tabSimple = document.getElementById('tabSimple');
+        var tabAdvanced = document.getElementById('tabAdvanced');
+        var panelSimple = document.getElementById('panelSimple');
+        var panelAdvanced = document.getElementById('panelAdvanced');
+        var advancedBadge = document.getElementById('advancedBadge');
 
-        // DOM Elements
-        const itemsContainer = document.getElementById('itemsContainer');
-        const addItemBtn = document.getElementById('addItemBtn');
-        const mainTitleInput = document.getElementById('mainTitle');
-        const skipTitleCheckbox = document.getElementById('skipTitle');
-        const titleContainer = document.getElementById('titleContainer');
-        const posterPurposeSelect = document.getElementById('posterPurpose');
-        const posterStyleSelect = document.getElementById('posterStyle');
-        const posterSizeSelect = document.getElementById('posterSize');
-        const promptOutput = document.getElementById('promptOutput');
-        const summaryOutput = document.getElementById('summaryOutput');
-        const copyPromptBtn = document.getElementById('copyPromptBtn');
-        const copyPromptText = document.getElementById('copyPromptText');
-        const copySummaryBtn = document.getElementById('copySummaryBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const textModeRadios = document.querySelectorAll('input[name="textMode"]');
+        var itemsContainer = document.getElementById('itemsContainer');
+        var addItemBtn = document.getElementById('addItemBtn');
+        var quickAddFromAdvBtn = document.getElementById('quickAddFromAdvBtn');
+        var mainTitleInput = document.getElementById('mainTitle');
+        var skipTitleCheckbox = document.getElementById('skipTitle');
+        var titleContainer = document.getElementById('titleContainer');
+        var posterPurposeSelect = document.getElementById('posterPurpose');
+        var posterStyleSelect = document.getElementById('posterStyle');
+        var posterSizeSelect = document.getElementById('posterSize');
 
-        // Handle Title Skip UI
-        skipTitleCheckbox.addEventListener('change', (e) => {
-            if (e.target.checked) {
-                titleContainer.classList.add('opacity-40', 'pointer-events-none');
-                mainTitleInput.disabled = true;
+        var advSyncedPreview = document.getElementById('advSyncedPreview');
+        var advItemCountBadge = document.getElementById('advItemCountBadge');
+        var advItemOverridesContainer = document.getElementById('advItemOverridesContainer');
+        var titleSizeSelect = document.getElementById('titleSize');
+        var titlePositionSelect = document.getElementById('titlePosition');
+        var infoSizeSelect = document.getElementById('infoSize');
+        var infoPositionSelect = document.getElementById('infoPosition');
+
+        var photoSlotCountInput = document.getElementById('photoSlotCount');
+        var photoSlotPosContainer = document.getElementById('photoSlotPosContainer');
+        var photoSlotPositionSelect = document.getElementById('photoSlotPosition');
+        var photoSlotShapeContainer = document.getElementById('photoSlotShapeContainer');
+        var photoSlotShapeSelect = document.getElementById('photoSlotShape');
+        var photoSlotNoteContainer = document.getElementById('photoSlotNoteContainer');
+        var photoSlotNoteInput = document.getElementById('photoSlotNote');
+
+        var customIllustrationInput = document.getElementById('customIllustration');
+        var emphasisImageInput = document.getElementById('emphasisImage');
+        var excludeElementsInput = document.getElementById('excludeElements');
+        var qrCountSelect = document.getElementById('qrCount');
+        var qrPositionContainer = document.getElementById('qrPositionContainer');
+        var qrPositionSelect = document.getElementById('qrPosition');
+        var qrLabelContainer = document.getElementById('qrLabelContainer');
+        var qrStyleSelect = document.getElementById('qrStyle');
+        var colorThemeSelect = document.getElementById('colorTheme');
+        var targetAudienceSelect = document.getElementById('targetAudience');
+        var layoutBalanceSelect = document.getElementById('layoutBalance');
+        var fontMoodSelect = document.getElementById('fontMood');
+
+        var promptOutput = document.getElementById('promptOutput');
+        var summaryOutput = document.getElementById('summaryOutput');
+        var copyPromptBtn = document.getElementById('copyPromptBtn');
+        var copyPromptText = document.getElementById('copyPromptText');
+        var copySummaryBtn = document.getElementById('copySummaryBtn');
+        var resetBtn = document.getElementById('resetBtn');
+
+        function getTextMode() {
+            var checked = document.querySelector('input[name="textMode"]:checked');
+            return checked ? checked.value : 'ai_embed';
+        }
+
+        function switchTab(mode) {
+            if (mode === 'simple') {
+                panelSimple.classList.remove('hidden');
+                panelAdvanced.classList.add('hidden');
+                tabSimple.className = 'tab-btn tab-active';
+                tabAdvanced.className = 'tab-btn tab-inactive';
             } else {
-                titleContainer.classList.remove('opacity-40', 'pointer-events-none');
-                mainTitleInput.disabled = false;
+                panelSimple.classList.add('hidden');
+                panelAdvanced.classList.remove('hidden');
+                tabAdvanced.className = 'tab-btn tab-active';
+                tabSimple.className = 'tab-btn tab-inactive';
+                renderAdvancedSync();
             }
+        }
+
+        tabSimple.addEventListener('click', function() { switchTab('simple'); });
+        tabAdvanced.addEventListener('click', function() { switchTab('advanced'); });
+
+        function updateAdvancedBadge() {
+            var hasItemOverride = items.some(function(i) {
+                return i.enabled && (i.sizeOverride !== 'auto' || i.posOverride !== 'auto');
+            });
+            var hasAdvanced =
+                titleSizeSelect.value !== 'auto' ||
+                titlePositionSelect.value !== 'auto' ||
+                infoSizeSelect.value !== 'auto' ||
+                infoPositionSelect.value !== 'auto' ||
+                hasItemOverride ||
+                (parseInt(photoSlotCountInput.value, 10) || 0) > 0 ||
+                customIllustrationInput.value.trim() !== '' ||
+                emphasisImageInput.value.trim() !== '' ||
+                excludeElementsInput.value.trim() !== '' ||
+                (parseInt(qrCountSelect.value, 10) || 0) > 0 ||
+                colorThemeSelect.value !== 'auto' ||
+                targetAudienceSelect.value !== 'auto' ||
+                layoutBalanceSelect.value !== 'auto' ||
+                fontMoodSelect.value !== 'auto';
+            advancedBadge.classList.toggle('hidden', !hasAdvanced);
+        }
+
+        function syncPhotoSlotUi() {
+            var count = parseInt(photoSlotCountInput.value, 10) || 0;
+            if (count > 0) {
+                photoSlotPosContainer.classList.remove('disabled-zone');
+                photoSlotShapeContainer.classList.remove('disabled-zone');
+                photoSlotNoteContainer.classList.remove('hidden');
+            } else {
+                photoSlotPosContainer.classList.add('disabled-zone');
+                photoSlotShapeContainer.classList.add('disabled-zone');
+                photoSlotNoteContainer.classList.add('hidden');
+            }
+        }
+
+        function handlePhotoSlotChange() {
+            var v = parseInt(photoSlotCountInput.value, 10);
+            if (!isNaN(v)) {
+                if (v < 0) photoSlotCountInput.value = 0;
+                if (v > 10) photoSlotCountInput.value = 10;
+            }
+            syncPhotoSlotUi();
+            updateGenerator();
+        }
+
+        photoSlotCountInput.addEventListener('input', handlePhotoSlotChange);
+        photoSlotCountInput.addEventListener('change', handlePhotoSlotChange);
+
+        document.querySelectorAll('.photo-preset-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                photoSlotCountInput.value = btn.getAttribute('data-photo-preset');
+                handlePhotoSlotChange();
+            });
+        });
+
+        function syncQrUi() {
+            var count = parseInt(qrCountSelect.value, 10) || 0;
+            if (count > 0) {
+                qrPositionContainer.classList.remove('disabled-zone');
+                qrLabelContainer.classList.remove('hidden');
+            } else {
+                qrPositionContainer.classList.add('disabled-zone');
+                qrLabelContainer.classList.add('hidden');
+            }
+        }
+
+        function handleQrCountChange() {
+            var v = parseInt(qrCountSelect.value, 10);
+            if (!isNaN(v)) {
+                if (v < 0) qrCountSelect.value = 0;
+                if (v > 20) qrCountSelect.value = 20;
+            }
+            syncQrUi();
+            updateGenerator();
+        }
+
+        qrCountSelect.addEventListener('input', handleQrCountChange);
+        qrCountSelect.addEventListener('change', handleQrCountChange);
+
+        document.querySelectorAll('.qr-preset-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                qrCountSelect.value = btn.getAttribute('data-qr-preset');
+                handleQrCountChange();
+            });
+        });
+
+        function syncTitleUi() {
+            var skipped = skipTitleCheckbox.checked;
+            titleContainer.classList.toggle('disabled-zone', skipped);
+            mainTitleInput.disabled = skipped;
+        }
+
+        skipTitleCheckbox.addEventListener('change', function() {
+            syncTitleUi();
+            renderAdvancedSync();
             updateGenerator();
         });
 
-        // Render Items
+        function renderAdvancedSync() {
+            advSyncedPreview.innerHTML = '';
+            var isTitleSkipped = skipTitleCheckbox.checked;
+            var titleText = isTitleSkipped ? '（スキップ中）' : (mainTitleInput.value.trim() || '（未入力：デフォルトタイトル）');
+
+            var titleRow = document.createElement('div');
+            titleRow.className = 'flex items-center justify-between';
+            titleRow.style.cssText = 'font-size:12px;padding:4px 0;border-bottom:1px solid #e2e8f0;';
+            var tLeft = document.createElement('span');
+            tLeft.style.cssText = 'font-weight:600;color:#475569;';
+            tLeft.textContent = 'タイトル:';
+            var tRight = document.createElement('span');
+            tRight.style.cssText = 'font-weight:700;color:#0f172a;';
+            tRight.textContent = titleText;
+            titleRow.appendChild(tLeft);
+            titleRow.appendChild(tRight);
+            advSyncedPreview.appendChild(titleRow);
+
+            var activeItems = items.filter(function(i) { return i.enabled; });
+            advItemCountBadge.textContent = '有効: ' + activeItems.length + '件 / 全' + items.length + '件';
+
+            if (activeItems.length === 0) {
+                var emptyNote = document.createElement('p');
+                emptyNote.style.cssText = 'margin:4px 0 0;font-size:11px;color:#94a3b8;';
+                emptyNote.textContent = '有効なインフォメーション項目はありません。';
+                advSyncedPreview.appendChild(emptyNote);
+            } else {
+                activeItems.forEach(function(it, idx) {
+                    var line = document.createElement('div');
+                    line.className = 'flex items-center justify-between';
+                    line.style.cssText = 'font-size:11px;color:#475569;padding-top:3px;';
+                    var left = document.createElement('span');
+                    left.textContent = (idx + 1) + '. ' + it.label + '：' + it.value;
+                    var right = document.createElement('span');
+                    right.style.color = '#64748b';
+                    var impMap = { highest: '最重要', high: '高', medium: '中', low: '小' };
+                    right.textContent = '重要度:' + (impMap[it.importance] || '中');
+                    line.appendChild(left);
+                    line.appendChild(right);
+                    advSyncedPreview.appendChild(line);
+                });
+            }
+
+            advItemOverridesContainer.innerHTML = '';
+            if (activeItems.length === 0) {
+                advItemOverridesContainer.innerHTML = '<p style="margin:0;font-size:11px;color:#94a3b8;padding:10px;text-align:center;background:#f8fafc;border-radius:10px;">有効な項目を追加すると、ここに各項目別のサイズ・位置指定欄が表示されます。</p>';
+                return;
+            }
+
+            activeItems.forEach(function(item, idx) {
+                var card = document.createElement('div');
+                card.className = 'adv-item-card';
+
+                var nameEl = document.createElement('div');
+                nameEl.style.cssText = 'font-size:12px;font-weight:600;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                nameEl.textContent = (idx + 1) + '. ' + (item.label || '項目') + ': ' + (item.value || '');
+                nameEl.title = nameEl.textContent;
+
+                var sizeSel = document.createElement('select');
+                sizeSel.style.cssText = 'background:#fff;padding:6px 8px;font-size:11px;';
+                [
+                    ['auto', '大きさ: おまかせ'],
+                    ['large', '大きさ: 大'],
+                    ['medium', '大きさ: 中'],
+                    ['small', '大きさ: 小']
+                ].forEach(function(opt) {
+                    var o = document.createElement('option');
+                    o.value = opt[0];
+                    o.textContent = opt[1];
+                    if (item.sizeOverride === opt[0]) o.selected = true;
+                    sizeSel.appendChild(o);
+                });
+                sizeSel.addEventListener('change', function(e) {
+                    item.sizeOverride = e.target.value;
+                    updateGenerator();
+                });
+
+                var posSel = document.createElement('select');
+                posSel.style.cssText = 'background:#fff;padding:6px 8px;font-size:11px;';
+                [
+                    ['auto', '位置: おまかせ'],
+                    ['top_area', '位置: 上部'],
+                    ['center_area', '位置: 中央'],
+                    ['left_side', '位置: 左側'],
+                    ['right_side', '位置: 右側'],
+                    ['bottom_left', '位置: 左下'],
+                    ['bottom_center', '位置: 下部中央'],
+                    ['bottom_right', '位置: 右下']
+                ].forEach(function(opt) {
+                    var o = document.createElement('option');
+                    o.value = opt[0];
+                    o.textContent = opt[1];
+                    if (item.posOverride === opt[0]) o.selected = true;
+                    posSel.appendChild(o);
+                });
+                posSel.addEventListener('change', function(e) {
+                    item.posOverride = e.target.value;
+                    updateGenerator();
+                });
+
+                card.appendChild(nameEl);
+                card.appendChild(sizeSel);
+                card.appendChild(posSel);
+                advItemOverridesContainer.appendChild(card);
+            });
+        }
+
         function renderItems() {
             itemsContainer.innerHTML = '';
             if (items.length === 0) {
-                itemsContainer.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">詳細項目がありません。「項目を追加」から追加してください。</p>';
+                itemsContainer.innerHTML = '<p style="margin:0;font-size:12px;color:#94a3b8;text-align:center;padding:12px;background:#f8fafc;border-radius:12px;border:1px dashed #cbd5e1;">詳細項目がありません。「+ 項目を追加」から追加できます。</p>';
+                renderAdvancedSync();
                 updateGenerator();
                 return;
             }
 
-            items.forEach((item, index) => {
-                const div = document.createElement('div');
-                div.className = `flex items-center space-x-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 transition ${!item.enabled ? 'opacity-50 bg-slate-100/80' : ''}`;
-                div.innerHTML = `
-                    <label class="flex items-center cursor-pointer" title="この項目を含める/スキップ">
-                        <input type="checkbox" data-id="${item.id}" data-field="enabled" ${item.enabled ? 'checked' : ''} class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 item-checkbox">
-                    </label>
-                    <input type="text" value="${item.label}" placeholder="項目名" data-id="${item.id}" data-field="label" ${!item.enabled ? 'disabled' : ''} class="w-1/3 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none item-input">
-                    <input type="text" value="${item.value}" placeholder="内容" data-id="${item.id}" data-field="value" ${!item.enabled ? 'disabled' : ''} class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none item-input">
-                    <select data-id="${item.id}" data-field="importance" ${!item.enabled ? 'disabled' : ''} class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none item-input text-slate-700">
-                        <option value="highest" ${item.importance === 'highest' ? 'selected' : ''}>最重要 (特大)</option>
-                        <option value="high" ${item.importance === 'high' ? 'selected' : ''}>高 (見出し)</option>
-                        <option value="medium" ${item.importance === 'medium' ? 'selected' : ''}>中 (通常)</option>
-                        <option value="low" ${item.importance === 'low' ? 'selected' : ''}>小 (補足)</option>
-                    </select>
-                    <button type="button" data-id="${item.id}" class="delete-item-btn text-slate-400 hover:text-red-500 p-1 transition" title="削除">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                    </button>
-                `;
-                itemsContainer.appendChild(div);
-            });
+            items.forEach(function(item) {
+                var row = document.createElement('div');
+                row.className = 'item-row' + (!item.enabled ? ' off' : '');
 
-            // Attach event listeners
-            document.querySelectorAll('.item-input').forEach(input => {
-                input.addEventListener('input', (e) => {
-                    const id = parseInt(e.target.dataset.id);
-                    const field = e.target.dataset.field;
-                    const val = e.target.value;
-                    const targetItem = items.find(i => i.id === id);
-                    if (targetItem) {
-                        targetItem[field] = val;
-                        updateGenerator();
-                    }
-                });
-            });
-
-            document.querySelectorAll('.item-checkbox').forEach(chk => {
-                chk.addEventListener('change', (e) => {
-                    const id = parseInt(e.target.dataset.id);
-                    const checked = e.target.checked;
-                    const targetItem = items.find(i => i.id === id);
-                    if (targetItem) {
-                        targetItem.enabled = checked;
-                        renderItems();
-                    }
-                });
-            });
-
-            document.querySelectorAll('.delete-item-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const id = parseInt(e.currentTarget.dataset.id);
-                    items = items.filter(i => i.id !== id);
+                var chk = document.createElement('input');
+                chk.type = 'checkbox';
+                chk.checked = item.enabled;
+                chk.className = 'shrink-0';
+                chk.addEventListener('change', function(e) {
+                    item.enabled = e.target.checked;
                     renderItems();
                 });
+
+                var labelInp = document.createElement('input');
+                labelInp.type = 'text';
+                labelInp.value = item.label;
+                labelInp.placeholder = '項目名';
+                labelInp.disabled = !item.enabled;
+                labelInp.className = 'w-label';
+                labelInp.addEventListener('input', function(e) {
+                    item.label = e.target.value;
+                    renderAdvancedSync();
+                    updateGenerator();
+                });
+
+                var valInp = document.createElement('input');
+                valInp.type = 'text';
+                valInp.value = item.value;
+                valInp.placeholder = '内容';
+                valInp.disabled = !item.enabled;
+                valInp.className = 'w-val';
+                valInp.addEventListener('input', function(e) {
+                    item.value = e.target.value;
+                    renderAdvancedSync();
+                    updateGenerator();
+                });
+
+                var impSel = document.createElement('select');
+                impSel.disabled = !item.enabled;
+                impSel.className = 'w-imp shrink-0';
+                [
+                    ['highest', '最重要 (特大)'],
+                    ['high', '高 (見出し)'],
+                    ['medium', '中 (通常)'],
+                    ['low', '小 (補足)']
+                ].forEach(function(opt) {
+                    var o = document.createElement('option');
+                    o.value = opt[0];
+                    o.textContent = opt[1];
+                    if (item.importance === opt[0]) o.selected = true;
+                    impSel.appendChild(o);
+                });
+                impSel.addEventListener('change', function(e) {
+                    item.importance = e.target.value;
+                    renderAdvancedSync();
+                    updateGenerator();
+                });
+
+                var delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'shrink-0';
+                delBtn.style.cssText = 'background:none;color:#94a3b8;font-size:16px;font-weight:700;padding:2px 6px;';
+                delBtn.textContent = '×';
+                delBtn.addEventListener('click', function() {
+                    items = items.filter(function(x) { return x.id !== item.id; });
+                    renderItems();
+                });
+
+                row.appendChild(chk);
+                row.appendChild(labelInp);
+                row.appendChild(valInp);
+                row.appendChild(impSel);
+                row.appendChild(delBtn);
+                itemsContainer.appendChild(row);
             });
 
+            renderAdvancedSync();
             updateGenerator();
         }
 
-        // Add Item
-        addItemBtn.addEventListener('click', () => {
-            items.push({ id: nextId++, label: '新項目', value: '詳細テキスト', importance: 'medium', enabled: true });
+        function addNewItem() {
+            items.push({ id: nextId++, label: '追加項目', value: '内容を入力', importance: 'medium', enabled: true, sizeOverride: 'auto', posOverride: 'auto' });
             renderItems();
-        });
+        }
 
-        // Purpose & Style mapping to English prompt keywords
+        addItemBtn.addEventListener('click', addNewItem);
+        quickAddFromAdvBtn.addEventListener('click', addNewItem);
+
         function getPurposeDescription(purpose) {
-            switch(purpose) {
-                case 'event': return 'A dynamic promotional poster for a live concert, stage show, or entertainment event';
-                case 'seminar': return 'A professional educational poster design for a seminar, conference, or academic workshop';
-                case 'recruitment': return 'An engaging recruitment poster design for finding members, staff, or auditions';
-                case 'sale': return 'A high-impact promotional poster design for a special sale, discount campaign, or commercial event';
-                case 'exhibition': return 'An artistic and sophisticated poster design for an art exhibition, gallery showcase, or museum event';
-                default: return 'A versatile promotional poster design for public announcements and community events';
-            }
+            var map = {
+                event: 'A dynamic promotional poster for a live concert, stage show, or entertainment event',
+                seminar: 'A professional educational poster design for a seminar, conference, or academic workshop',
+                recruitment: 'An engaging recruitment poster design for finding members, staff, or auditions',
+                sale: 'A high-impact promotional poster design for a special sale, discount campaign, or commercial event',
+                exhibition: 'An artistic and sophisticated poster design for an art exhibition, gallery showcase, or museum event',
+                workshop: 'A welcoming and creative poster design for a hands-on workshop or learning class',
+                general: 'A versatile promotional poster design for public announcements and community events'
+            };
+            return map[purpose] || map.general;
         }
 
         function getStyleDescription(style) {
-            switch(style) {
-                case 'modern_photo': return 'Shot on high-end professional camera, crisp focus, cinematic lighting, photorealistic style';
-                case 'vector_illustration': return 'Clean vector illustration, flat graphic design, bold color palette, vector art style';
-                case 'abstract_art': return 'Abstract modern art style, geometric shapes, artistic composition, elegant and inspiring mood';
-                case 'minimalist': return 'Minimalist poster design, generous whitespace, clean typography layout, sophisticated simplicity';
-                case '3d_graphic': return '3D render graphic, smooth clay and metallic textures, ambient occlusion, modern CGI style';
-                case 'vintage_retro': return 'Vintage and retro poster aesthetic, muted warm color tones, classic printed texture style';
-                default: return 'Modern professional graphic design style';
-            }
+            var map = {
+                modern_photo: 'Shot on high-end professional camera, crisp focus, cinematic lighting, photorealistic photography style',
+                vector_illustration: 'Clean vector illustration, flat modern graphic design, crisp shapes, vector art style',
+                abstract_art: 'Abstract modern art style, geometric shapes, artistic composition, inspiring visual flow',
+                minimalist: 'Minimalist Swiss-inspired poster design, generous whitespace, clean grid layout, sophisticated simplicity',
+                '3d_graphic': '3D render graphic illustration, smooth clay and glass textures, soft studio lighting, modern CGI style',
+                japanese_modern: 'Japanese modern graphic design (Wa-modern), subtle traditional patterns blended with contemporary typography layout',
+                vintage_retro: 'Vintage and retro poster aesthetic, warm textured paper feel, classic screen-printed art style'
+            };
+            return map[style] || map.abstract_art;
         }
 
         function getAspectRatio(size) {
-            switch(size) {
-                case 'square': return '--ar 1:1 (Square format)';
-                case 'story_flyer': return '--ar 9:16 (Vertical story/flyer format)';
-                case 'landscape': return '--ar 16:9 (Landscape banner format)';
-                default: return '--ar 3:4 or 2:3 (Vertical poster format)';
-            }
+            var map = {
+                square: '--ar 1:1 (Square format)',
+                story_flyer: '--ar 9:16 (Vertical story/flyer format)',
+                landscape: '--ar 16:9 (Landscape banner format)',
+                a4_vertical: '--ar 3:4 or 2:3 (Vertical A4/B4 poster format)'
+            };
+            return map[size] || map.a4_vertical;
         }
 
-        // Generate Prompt & Summary
+        function getTitleSizeEn(sz) {
+            var map = {
+                large: 'extra-large, dominant hero headline scale',
+                medium: 'balanced medium headline scale',
+                small: 'compact, understated smaller headline scale'
+            };
+            return map[sz] || '';
+        }
+
+        function getTitlePosEn(pos) {
+            var map = {
+                top_center: 'positioned prominently at the top-center',
+                top_left: 'aligned neatly at the top-left',
+                center_middle: 'placed right in the center focal area',
+                left_side: 'positioned along the left side',
+                right_side: 'positioned along the right side',
+                bottom_area: 'positioned in the lower area'
+            };
+            return map[pos] || '';
+        }
+
+        function getInfoSizeEn(sz) {
+            var map = {
+                large: 'large, bold, highly visible text scale',
+                medium: 'standard readable medium text scale',
+                small: 'compact, subtle small text scale leaving generous breathing room'
+            };
+            return map[sz] || '';
+        }
+
+        function getInfoPosEn(pos) {
+            var map = {
+                bottom_full: 'organized cleanly across the bottom footer section',
+                bottom_left: 'grouped neatly in the bottom-left area',
+                bottom_right: 'grouped neatly in the bottom-right area',
+                center_card: 'placed inside a clean central information card/panel',
+                left_column: 'aligned vertically in a dedicated left column',
+                right_column: 'aligned vertically in a dedicated right column'
+            };
+            return map[pos] || '';
+        }
+
+        function getItemPosEn(pos) {
+            var map = {
+                top_area: 'placed in upper section',
+                center_area: 'placed in center section',
+                left_side: 'placed on left side',
+                right_side: 'placed on right side',
+                bottom_left: 'placed at bottom-left',
+                bottom_center: 'placed at bottom-center',
+                bottom_right: 'placed at bottom-right'
+            };
+            return map[pos] || '';
+        }
+
+        function getPhotoSlotInstruction(count, pos, shape, note) {
+            if (count <= 0) return '';
+            var posMap = {
+                auto: 'integrated harmoniously into the poster layout',
+                center_main: 'prominently in the center main area',
+                upper_middle: 'in the upper-middle section',
+                left_side: 'along the left side',
+                right_side: 'along the right side',
+                lower_grid: 'aligned neatly in the lower section'
+            };
+            var shapeMap = {
+                rounded_rect: 'clean white/light rounded-rectangle placeholder frames',
+                circle: 'clean circular placeholder frames',
+                clean_blank: 'completely unobstructed, blank negative-space zones',
+                polaroid_card: 'clean white photo-card frames with subtle drop shadows'
+            };
+            var countStr = count === 1 ? '1 dedicated image-insertion frame' : count + ' dedicated image-insertion frames';
+            var noteStr = note ? ' (sized and proportioned appropriately for later inserting: ' + note + ', but keep the frame interiors completely blank/empty)' : '';
+            return 'External Image/Photo Insertion Space: Reserve ' + countStr + ' ' + posMap[pos] + ', styled as ' + shapeMap[shape] + '. Leave the interior of these frames completely empty and clean so real photos or graphics can be inserted later in editing software' + noteStr + '.';
+        }
+
+        function getColorDescription(color) {
+            var map = {
+                trust_blue: 'Color Palette: Trustworthy corporate/academic palette featuring deep navy blue, crisp sky blue, and clean white.',
+                energetic_warm: 'Color Palette: Energetic and eye-catching warm palette featuring vibrant orange, sunny yellow, and warm accents.',
+                natural_eco: 'Color Palette: Calm and natural organic palette featuring sage green, warm beige, and soft earth tones.',
+                luxury_dark: 'Color Palette: Sophisticated luxury palette featuring deep charcoal black, metallic gold accents, and rich dark tones.',
+                pop_pastel: 'Color Palette: Friendly and approachable pop pastel palette featuring soft pink, mint green, and warm cream.',
+                cyber_neon: 'Color Palette: Futuristic tech palette featuring deep indigo/purple background with glowing cyan and magenta accents.'
+            };
+            return map[color] || '';
+        }
+
+        function getTargetDescription(target) {
+            var map = {
+                kids_family: 'Target Audience Appeal: Designed to appeal to children and families, friendly, approachable, and joyful.',
+                students_youth: 'Target Audience Appeal: Designed for students and young adults (10s-20s), trendy, fresh, and dynamic.',
+                business: 'Target Audience Appeal: Designed for business professionals, polished, credible, and well-structured.',
+                seniors: 'Target Audience Appeal: Designed for mature adults and seniors, high contrast, calm, dignified, and easy to read.'
+            };
+            return map[target] || '';
+        }
+
+        function getLayoutDescription(layout) {
+            var map = {
+                top_title_center_art: 'Layout Composition: Place the main title prominently at the top, feature the main artwork in the center, and organize event details neatly at the bottom.',
+                split_left_right: 'Layout Composition: Split-screen asymmetric layout with main visual artwork on one side and clean structured text hierarchy on the other.',
+                full_bleed_overlay: 'Layout Composition: Full-bleed edge-to-edge background artwork with clean semi-transparent cards/panels to ensure text legibility.',
+                generous_whitespace: 'Layout Composition: Design with abundant clean negative space (whitespace) so additional text or images can be easily overlaid later.'
+            };
+            return map[layout] || '';
+        }
+
+        function getFontDescription(font) {
+            var map = {
+                bold_gothic: 'Typography Style: Heavy, bold sans-serif / Gothic typography for maximum impact and legibility.',
+                elegant_mincho: 'Typography Style: Refined, elegant serif / Mincho typography conveying intellect, trust, and sophistication.',
+                handwritten_pop: 'Typography Style: Friendly rounded / playful hand-lettered typography style with warmth.'
+            };
+            return map[font] || '';
+        }
+
+        function getQrSpaceInstruction(count, pos, style) {
+            if (count <= 0) return '';
+            var posMap = {
+                auto: 'in a clean dedicated corner/footer area',
+                bottom_right: 'in the bottom-right corner',
+                bottom_left: 'in the bottom-left corner',
+                bottom_center: 'aligned horizontally along the bottom center',
+                side_bar: 'inside a dedicated bottom footer bar'
+            };
+            var styleMap = {
+                white_box: 'solid clean white rounded-square placeholder boxes with subtle borders',
+                clean_margin: 'completely empty, unobstructed negative space zones',
+                badge_card: 'neat white card-style placeholder frames suitable for inserting QR codes'
+            };
+            var countText = count === 1 ? '1 dedicated square space' : count + ' dedicated square spaces side-by-side';
+            return 'QR Code Placeholder Space: Reserve ' + countText + ' ' + posMap[pos] + ' formatted as ' + styleMap[style] + '. Leave the inside of these placeholder boxes completely blank/white (do NOT draw fake messy QR patterns inside them) so real QR codes can be overlaid later.';
+        }
+
         function updateGenerator() {
-            const purpose = posterPurposeSelect.value;
-            const isTitleSkipped = skipTitleCheckbox.checked;
-            const title = isTitleSkipped ? '' : (mainTitleInput.value.trim() || 'Event Title');
-            const style = posterStyleSelect.value;
-            const size = posterSizeSelect.value;
-            const textMode = document.querySelector('input[name="textMode"]:checked').value;
+            updateAdvancedBadge();
 
-            // Build items text representation (only enabled items)
-            let itemsPromptList = '';
-            let itemsSummaryList = '';
-            
-            const activeItems = items.filter(i => i.enabled);
+            var purpose = posterPurposeSelect.value;
+            var isTitleSkipped = skipTitleCheckbox.checked;
+            var title = isTitleSkipped ? '' : (mainTitleInput.value.trim() || 'Event Title');
+            var style = posterStyleSelect.value;
+            var size = posterSizeSelect.value;
+            var textMode = getTextMode();
 
-            activeItems.forEach(item => {
-                let impLabelEn = 'Normal text';
-                let impLabelJp = '中・通常';
+            var titleSize = titleSizeSelect.value;
+            var titlePos = titlePositionSelect.value;
+            var infoSize = infoSizeSelect.value;
+            var infoPos = infoPositionSelect.value;
+
+            var rawPhoto = parseInt(photoSlotCountInput.value, 10);
+            var photoCount = isNaN(rawPhoto) ? 0 : Math.max(0, Math.min(10, rawPhoto));
+            var photoPos = photoSlotPositionSelect.value;
+            var photoShape = photoSlotShapeSelect.value;
+            var photoNote = photoSlotNoteInput.value.trim();
+
+            var customIllust = customIllustrationInput.value.trim();
+            var emphasisImg = emphasisImageInput.value.trim();
+            var excludeElem = excludeElementsInput.value.trim();
+            var rawQr = parseInt(qrCountSelect.value, 10);
+            var qrCount = isNaN(rawQr) ? 0 : Math.max(0, Math.min(20, rawQr));
+            var qrPos = qrPositionSelect.value;
+            var qrStyle = qrStyleSelect.value;
+            var colorTheme = colorThemeSelect.value;
+            var targetAudience = targetAudienceSelect.value;
+            var layoutBalance = layoutBalanceSelect.value;
+            var fontMood = fontMoodSelect.value;
+
+            var activeItems = items.filter(function(i) { return i.enabled; });
+            var itemsPromptArr = [];
+            var itemsSummaryArr = [];
+
+            var sizeJpMap = { auto: 'おまかせ', large: '大', medium: '中', small: '小' };
+            var posJpMap = {
+                auto: 'おまかせ', top_area: '上部', center_area: '中央', left_side: '左側',
+                right_side: '右側', bottom_left: '左下', bottom_center: '下部中央', bottom_right: '右下'
+            };
+
+            activeItems.forEach(function(item) {
+                var impLabelEn = 'Normal body text';
+                var impLabelJp = '中';
                 if (item.importance === 'highest') {
-                    impLabelEn = 'Extremely prominent, massive bold header';
-                    impLabelJp = '最重要・特大';
+                    impLabelEn = 'Extremely prominent highlight';
+                    impLabelJp = '最重要';
                 } else if (item.importance === 'high') {
-                    impLabelEn = 'Prominent, bold sub-heading';
-                    impLabelJp = '高・見出し';
+                    impLabelEn = 'Prominent sub-heading';
+                    impLabelJp = '高';
                 } else if (item.importance === 'low') {
-                    impLabelEn = 'Small footnote note';
-                    impLabelJp = '小・補足';
+                    impLabelEn = 'Small footnote text';
+                    impLabelJp = '小';
                 }
-                itemsPromptList += ` - "${item.label}: ${item.value}" [Visual Hierarchy: ${impLabelEn}]\n`;
-                itemsSummaryList += `・【${impLabelJp}】${item.label}：${item.value}\n`;
+
+                var tagsEn = ['Hierarchy: ' + impLabelEn];
+                if (item.sizeOverride !== 'auto') {
+                    var szEn = item.sizeOverride === 'large' ? 'Large text size' : (item.sizeOverride === 'medium' ? 'Medium text size' : 'Small text size');
+                    tagsEn.push(szEn);
+                }
+                if (item.posOverride !== 'auto') {
+                    tagsEn.push(getItemPosEn(item.posOverride));
+                }
+
+                itemsPromptArr.push(' - "' + item.label + ': ' + item.value + '" [' + tagsEn.join(', ') + ']');
+
+                var extraJp = [];
+                if (item.sizeOverride !== 'auto') extraJp.push('大:' + sizeJpMap[item.sizeOverride]);
+                if (item.posOverride !== 'auto') extraJp.push('位置:' + posJpMap[item.posOverride]);
+                var suffixJp = extraJp.length > 0 ? '（' + extraJp.join(' / ') + '）' : '';
+                itemsSummaryArr.push('・[' + impLabelJp + '] ' + item.label + '：' + item.value + suffixJp);
             });
 
-            // Prompt Building
-            let textInstruction = '';
-            if (textMode === 'ai_embed') {
-                let titleLine = isTitleSkipped ? '- Main Title: (Skipped / None)' : `- Main Title Header: "${title}" [Primary focus, bold, highly legible]`;
-                let detailsBlock = activeItems.length > 0 ? itemsPromptList : '- Detailed Information: (None / Skipped)';
-                textInstruction = `Text Elements to render clearly on the poster:\n${titleLine}\n${detailsBlock}Ensure all included text is spelled correctly and legible.`;
+            var promptLines = [
+                'Design a high-quality professional poster.',
+                'Purpose: ' + getPurposeDescription(purpose) + '.',
+                'Visual Style: ' + getStyleDescription(style) + '.',
+                'Format & Aspect Ratio: ' + getAspectRatio(size) + '.'
+            ];
+
+            if (customIllust) promptLines.push('Main Subject / Illustration Order: ' + customIllust);
+            if (emphasisImg) promptLines.push('Key Visual Emphasis / Focal Point: Emphasize ' + emphasisImg + '.');
+            if (colorTheme !== 'auto') promptLines.push(getColorDescription(colorTheme));
+            if (targetAudience !== 'auto') promptLines.push(getTargetDescription(targetAudience));
+
+            if (layoutBalance !== 'auto') {
+                promptLines.push(getLayoutDescription(layoutBalance));
             } else {
-                textInstruction = `IMPORTANT: Background image only. DO NOT include any typography, letters, numbers, or text in the image. Leave clean negative space for later text insertion.`;
+                promptLines.push('Composition & Design: Professional visual hierarchy, balanced color harmony, clean composition suitable for commercial promotion.');
             }
 
-            const basePrompt = [
-                `Design a high-quality professional poster illustration.`,
-                `Purpose: ${getPurposeDescription(purpose)}.`,
-                `Visual Style: ${getStyleDescription(style)}.`,
-                `Format & Aspect Ratio: ${getAspectRatio(size)}.`,
-                `Composition & Design: Professional visual hierarchy, balanced color harmony, clean composition suitable for commercial promotion.`,
-                textInstruction,
-                `Note: Clean generic artistic composition, avoiding any copyrighted specific trademarked characters or logos while perfectly retaining the requested text content.`
-            ].join('\n');
+            if (photoCount > 0) {
+                promptLines.push(getPhotoSlotInstruction(photoCount, photoPos, photoShape, photoNote));
+            }
+            if (qrCount > 0) {
+                promptLines.push(getQrSpaceInstruction(qrCount, qrPos, qrStyle));
+            }
 
-            promptOutput.value = basePrompt;
+            var titleSpecs = [];
+            if (titleSize !== 'auto') titleSpecs.push(getTitleSizeEn(titleSize));
+            if (titlePos !== 'auto') titleSpecs.push(getTitlePosEn(titlePos));
+            var titleSpecStr = titleSpecs.length > 0 ? titleSpecs.join(', ') : 'Primary focus, bold, highly legible';
 
-            // Summary Building
-            const modeText = textMode === 'ai_embed' ? 'AI画像内文字入れ（直接レンダリング）' : '背景のみ生成（別ソフトで文字編集）';
-            const titleSummary = isTitleSkipped ? '（スキップ・非表示）' : title;
-            const detailsSummary = activeItems.length > 0 ? itemsSummaryList.trim() : '（すべての詳細項目がスキップされています）';
+            var infoSpecs = [];
+            if (infoSize !== 'auto') infoSpecs.push(getInfoSizeEn(infoSize));
+            if (infoPos !== 'auto') infoSpecs.push(getInfoPosEn(infoPos));
 
-            const summaryText = [
-                `■ ポスター目的: ${posterPurposeSelect.options[posterPurposeSelect.selectedIndex].text}`,
-                `■ メインタイトル: ${titleSummary}`,
-                `■ 文字入れモード: ${modeText}`,
-                `■ デザインスタイル: ${posterStyleSelect.options[posterStyleSelect.selectedIndex].text}`,
-                `■ サイズ形式: ${posterSizeSelect.options[posterSizeSelect.selectedIndex].text}`,
-                `■ 詳細項目 (重要度階層):`,
+            if (textMode === 'ai_embed') {
+                if (fontMood !== 'auto') promptLines.push(getFontDescription(fontMood));
+                var titleLine = isTitleSkipped
+                    ? '- Main Title: (Skipped / None)'
+                    : '- Main Title Header: "' + title + '" [' + titleSpecStr + ']';
+                var infoHeaderLine = infoSpecs.length > 0
+                    ? 'Information Block Layout (' + infoSpecs.join(', ') + '):'
+                    : 'Information Details:';
+                var detailsBlock = itemsPromptArr.length > 0
+                    ? infoHeaderLine + NL + itemsPromptArr.join(NL)
+                    : '- Detailed Information: (None / Skipped)';
+                promptLines.push('Text Elements to render clearly on the poster:' + NL + titleLine + NL + detailsBlock + NL + 'Ensure all included text is spelled accurately and clearly legible.');
+            } else if (textMode === 'background_only') {
+                var reserveNotes = [];
+                if (!isTitleSkipped) {
+                    reserveNotes.push('leave a clean open negative-space zone for the main title (' + (titleSpecs.length > 0 ? titleSpecs.join(', ') : 'at the top/focal area') + ')');
+                }
+                if (activeItems.length > 0 || infoSpecs.length > 0) {
+                    reserveNotes.push('leave a clean low-clutter negative-space zone for event information (' + (infoSpecs.length > 0 ? infoSpecs.join(', ') : 'in the lower/side section') + ')');
+                }
+                var reserveSentence = reserveNotes.length > 0 ? ' Specifically, ' + reserveNotes.join(' and ') + '.' : '';
+                promptLines.push('IMPORTANT: Clean background artwork ONLY for later text overlay. DO NOT render any letters, numbers, words, or typography anywhere in the image.' + reserveSentence);
+            } else {
+                var hybridNotes = [];
+                if (photoCount === 0) {
+                    hybridNotes.push('reserve a prominent, uncluttered focal area or clean frame space where a main photo/graphic can be pasted later');
+                }
+                if (!isTitleSkipped) {
+                    hybridNotes.push('reserve clean negative space for a title (' + (titleSpecs.length > 0 ? titleSpecs.join(', ') : 'top area') + ')');
+                }
+                hybridNotes.push('reserve clean negative space for text details (' + (infoSpecs.length > 0 ? infoSpecs.join(', ') : 'bottom/side area') + ')');
+                promptLines.push('IMPORTANT: Template background artwork ONLY for post-editing (adding both photos and text later in external software). DO NOT include any text, letters, or numbers. Design a balanced, visually appealing backdrop and ' + hybridNotes.join(', ') + '.');
+            }
+
+            if (excludeElem) promptLines.push('Negative / Avoid Elements: Do NOT include ' + excludeElem + '.');
+            promptLines.push('Copyright & Safety Note: Create original, generic artistic visuals without infringing on copyrighted characters, trademarks, or brand logos, while preserving the exact user-specified text content.');
+
+            promptOutput.value = promptLines.join(NL);
+
+            var modeTextMap = {
+                ai_embed: 'AI画像内に文字を含める',
+                background_only: '文字なし背景用（後で文字入れ）',
+                bg_for_photo_and_text: '後から画像＆文字を入れる背景用'
+            };
+            var titleSummary = isTitleSkipped ? '（スキップ・非表示）' : title;
+            var detailsSummary = itemsSummaryArr.length > 0 ? itemsSummaryArr.join(NL) : '（詳細項目なし・すべてスキップ）';
+
+            var summaryLines = [
+                '■ 出力用途: ' + modeTextMap[textMode],
+                '■ ポスター目的: ' + posterPurposeSelect.options[posterPurposeSelect.selectedIndex].text,
+                '■ メインタイトル: ' + titleSummary + ' [大きさ:' + titleSizeSelect.options[titleSizeSelect.selectedIndex].text.split('（')[0] + ' / 位置:' + titlePositionSelect.options[titlePositionSelect.selectedIndex].text.split('（')[0] + ']',
+                '■ スタイル / サイズ: ' + posterStyleSelect.options[posterStyleSelect.selectedIndex].text + ' / ' + posterSizeSelect.options[posterSizeSelect.selectedIndex].text,
+                '■ インフォメーション全体: 大きさ[' + infoSizeSelect.options[infoSizeSelect.selectedIndex].text.split('（')[0] + '] / 位置[' + infoPositionSelect.options[infoPositionSelect.selectedIndex].text.split('（')[0] + ']',
+                '■ 詳細項目（' + activeItems.length + '件）:',
                 detailsSummary
-            ].join('\n');
+            ];
 
-            summaryOutput.value = summaryText;
+            var advNotes = [];
+            if (photoCount > 0) advNotes.push('・画像挿入スペース: ' + photoCount + '個（' + photoSlotPositionSelect.options[photoSlotPositionSelect.selectedIndex].text.split('（')[0] + ' / ' + photoSlotShapeSelect.options[photoSlotShapeSelect.selectedIndex].text.split('（')[0] + '）');
+            if (qrCount > 0) advNotes.push('・QRスペース: ' + qrCount + '個（' + qrPositionSelect.options[qrPositionSelect.selectedIndex].text.split('（')[0] + '）');
+            if (customIllust) advNotes.push('・イラスト指定: ' + customIllust);
+            if (emphasisImg) advNotes.push('・強調イメージ: ' + emphasisImg);
+            if (colorTheme !== 'auto') advNotes.push('・配色: ' + colorThemeSelect.options[colorThemeSelect.selectedIndex].text);
+            if (targetAudience !== 'auto') advNotes.push('・ターゲット: ' + targetAudienceSelect.options[targetAudienceSelect.selectedIndex].text);
+            if (layoutBalance !== 'auto') advNotes.push('・全体構図: ' + layoutBalanceSelect.options[layoutBalanceSelect.selectedIndex].text);
+            if (excludeElem) advNotes.push('・除外要素: ' + excludeElem);
+
+            if (advNotes.length > 0) {
+                summaryLines.push('■ 詳細オプション指定:' + NL + advNotes.join(NL));
+            }
+
+            summaryOutput.value = summaryLines.join(NL);
         }
 
-        // Event Listeners for inputs
-        mainTitleInput.addEventListener('input', updateGenerator);
-        posterPurposeSelect.addEventListener('change', updateGenerator);
-        posterStyleSelect.addEventListener('change', updateGenerator);
-        posterSizeSelect.addEventListener('change', updateGenerator);
-        textModeRadios.forEach(radio => radio.addEventListener('change', updateGenerator));
+        var watchEls = [
+            mainTitleInput, posterPurposeSelect, posterStyleSelect, posterSizeSelect,
+            titleSizeSelect, titlePositionSelect, infoSizeSelect, infoPositionSelect,
+            photoSlotPositionSelect, photoSlotShapeSelect, photoSlotNoteInput,
+            customIllustrationInput, emphasisImageInput, excludeElementsInput,
+            qrPositionSelect, qrStyleSelect, colorThemeSelect, targetAudienceSelect,
+            layoutBalanceSelect, fontMoodSelect
+        ];
 
-        // Copy buttons
-        copyPromptBtn.addEventListener('click', () => {
-            promptOutput.select();
-            document.execCommand('copy');
-            copyPromptText.textContent = 'コピー完了！';
-            setTimeout(() => { copyPromptText.textContent = 'コピー'; }, 2000);
+        watchEls.forEach(function(el) {
+            el.addEventListener('input', function() {
+                if (el === mainTitleInput) renderAdvancedSync();
+                updateGenerator();
+            });
+            el.addEventListener('change', function() {
+                if (el === mainTitleInput) renderAdvancedSync();
+                updateGenerator();
+            });
         });
 
-        copySummaryBtn.addEventListener('click', () => {
-            summaryOutput.select();
-            document.execCommand('copy');
-            copySummaryBtn.textContent = 'コピー完了！';
-            setTimeout(() => { copySummaryBtn.textContent = 'サマリーをコピー'; }, 2000);
+        document.querySelectorAll('input[name="textMode"]').forEach(function(radio) {
+            radio.addEventListener('change', updateGenerator);
         });
 
-        // Reset button
-        resetBtn.addEventListener('click', () => {
+        function copyText(textarea, labelEl, defaultText) {
+            var val = textarea.value;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(val).then(function() {
+                    labelEl.textContent = 'コピー完了！';
+                    setTimeout(function() { labelEl.textContent = defaultText; }, 2000);
+                }, function() {
+                    textarea.select();
+                    document.execCommand('copy');
+                    labelEl.textContent = 'コピー完了！';
+                    setTimeout(function() { labelEl.textContent = defaultText; }, 2000);
+                });
+            } else {
+                textarea.select();
+                document.execCommand('copy');
+                labelEl.textContent = 'コピー完了！';
+                setTimeout(function() { labelEl.textContent = defaultText; }, 2000);
+            }
+        }
+
+        copyPromptBtn.addEventListener('click', function() { copyText(promptOutput, copyPromptText, 'コピー'); });
+        copySummaryBtn.addEventListener('click', function() { copyText(summaryOutput, copySummaryBtn, 'サマリーをコピー'); });
+
+        resetBtn.addEventListener('click', function() {
             skipTitleCheckbox.checked = false;
-            titleContainer.classList.remove('opacity-40', 'pointer-events-none');
-            mainTitleInput.disabled = false;
+            syncTitleUi();
             mainTitleInput.value = '';
             posterPurposeSelect.value = 'seminar';
             posterStyleSelect.value = 'abstract_art';
             posterSizeSelect.value = 'a4_vertical';
-            document.querySelector('input[name="textMode"][value="ai_embed"]').checked = true;
-            items = [
-                { id: 1, label: '日時', value: '2026.08.15 (Fri) 14:00 - 17:00', importance: 'high', enabled: true },
-                { id: 2, label: '会場・場所', value: '東京メインホール / オンライン配信', importance: 'medium', enabled: true },
-                { id: 3, label: '参加費', value: '一般 2,980円 / 学生無料', importance: 'high', enabled: true },
-                { id: 4, label: 'お問い合わせ', value: 'info@example-poster.com', importance: 'low', enabled: false }
-            ];
+            var aiRadio = document.querySelector('input[name="textMode"][value="ai_embed"]');
+            if (aiRadio) aiRadio.checked = true;
+
+            items = defaultItems.map(function(x) {
+                return { id: x.id, label: x.label, value: x.value, importance: x.importance, enabled: x.enabled, sizeOverride: 'auto', posOverride: 'auto' };
+            });
+            nextId = 5;
+
+            titleSizeSelect.value = 'auto';
+            titlePositionSelect.value = 'auto';
+            infoSizeSelect.value = 'auto';
+            infoPositionSelect.value = 'auto';
+
+            photoSlotCountInput.value = '0';
+            syncPhotoSlotUi();
+            photoSlotPositionSelect.value = 'auto';
+            photoSlotShapeSelect.value = 'rounded_rect';
+            photoSlotNoteInput.value = '';
+
+            customIllustrationInput.value = '';
+            emphasisImageInput.value = '';
+            excludeElementsInput.value = '';
+            qrCountSelect.value = '0';
+            syncQrUi();
+            qrPositionSelect.value = 'auto';
+            qrStyleSelect.value = 'white_box';
+            colorThemeSelect.value = 'auto';
+            targetAudienceSelect.value = 'auto';
+            layoutBalanceSelect.value = 'auto';
+            fontMoodSelect.value = 'auto';
+
             renderItems();
         });
 
-        // Initial Render
         renderItems();
+    })();
     </script>
 </body>
 </html>
